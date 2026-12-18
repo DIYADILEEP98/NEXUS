@@ -1,0 +1,24 @@
+# ==========================================
+# NEXUS - Backend Dependencies
+# ==========================================
+
+# API framework
+fastapi>=0.128,<1.0
+
+# Application server
+uvicorn[standard]>=0.40,<1.0
+
+# Data validation
+pydantic>=2.12,<3.0
+
+# Application configuration
+pydantic-settings>=2.12,<3.0
+
+# Environment variable management
+python-dotenv>=1.2,<2.0
+
+# HTTP communication
+httpx>=0.28,<1.0
+
+# Automated testing
+pytest>=9.0,<10.0
