@@ -41,20 +41,112 @@ AI-powered business workflows.
 
 ## Development Status
 
-Early development — environment setup and
-project architecture.
+**Current version:** 0.1.0
 
-## Roadmap
+The initial backend foundation has been implemented
+and tested successfully.
+
+### Implemented Features
+
+- Modular Python backend architecture
+- FastAPI application server
+- Centralised configuration management
+- Environment variable support
+- Structured JSON responses
+- Pydantic response validation
+- Backend health monitoring
+- Interactive Swagger documentation
+- ReDoc API documentation
+- Automated API testing
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.14.3 (tested)
+- Git
+- pip
+
+### Installation
+
+From the repository root, create a virtual environment.
+
+```powershell
+python -m venv .venv
+```
+
+Activate the virtual environment.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install backend dependencies.
+
+```powershell
+python -m pip install -r backend/requirements.txt
+```
+
+Create the local environment configuration.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Start the backend server.
+
+```powershell
+Set-Location backend
+python -m uvicorn app.main:app --reload
+```
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | / | Application information |
+| GET | /health | Backend health check |
+| GET | /docs | Swagger UI |
+| GET | /redoc | ReDoc documentation |
+| GET | /openapi.json | OpenAPI specification |
+
+## Automated Testing
+
+Run the following command from the backend directory.
+
+```powershell
+python -m pytest -v
+```
+
+### Initial Test Results
+
+- Total tests: 10
+- Passed: 10
+- Failed: 0
+- Local execution time: 0.29 seconds
+
+## Development Roadmap
 
 - [x] Development environment setup
-- [ ] Backend architecture
-- [ ] Database implementation
-- [ ] LLM integration
+- [x] Git repository configuration
+- [x] Modular backend architecture
+- [x] Configuration management
+- [x] REST API foundation
+- [x] Backend health check
+- [x] Automated API testing
+- [ ] PostgreSQL database integration
+- [ ] Database migrations
+- [ ] Task management APIs
+- [ ] LLM provider integration
 - [ ] AI agent development
 - [ ] Multi-agent orchestration
-- [ ] Enterprise automation
-- [ ] Knowledge retrieval
+- [ ] Enterprise workflow automation
+- [ ] Retrieval-Augmented Generation
+- [ ] Persistent agent memory
+- [ ] Enterprise integrations
+- [ ] AI evaluation framework
 - [ ] Frontend dashboard
-- [ ] Evaluation framework
+- [ ] Authentication and authorisation
 - [ ] Containerised deployment
-- [ ] Open-source release
+- [ ] CI/CD integration
+- [ ] Stable open-source release

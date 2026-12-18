@@ -1,0 +1,92 @@
+"""
+NEXUS - Autonomous Enterprise AI Agent Platform
+
+Main entry point for the FastAPI backend application.
+"""
+
+from fastapi import FastAPI, status
+from pydantic import BaseModel
+
+from app.core.config import settings
+
+
+# ==========================================
+# Response schemas
+# ==========================================
+
+
+class ApplicationResponse(BaseModel):
+    """Response containing application information."""
+
+    application: str
+    description: str
+    version: str
+    status: str
+
+
+class HealthResponse(BaseModel):
+    """Response containing backend health information."""
+
+    status: str
+    service: str
+    version: str
+
+
+# ==========================================
+# FastAPI application initialisation
+# ==========================================
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    description=settings.APP_DESCRIPTION,
+    version=settings.APP_VERSION,
+    debug=settings.DEBUG,
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json",
+)
+
+
+# ==========================================
+# Application information endpoint
+# ==========================================
+
+
+@app.get(
+    "/",
+    response_model=ApplicationResponse,
+    status_code=status.HTTP_200_OK,
+    tags=["General"],
+    summary="Get application information",
+)
+def root() -> ApplicationResponse:
+    """Return basic information about NEXUS."""
+
+    return ApplicationResponse(
+        application=settings.APP_NAME,
+        description=settings.APP_DESCRIPTION,
+        version=settings.APP_VERSION,
+        status="running",
+    )
+
+
+# ==========================================
+# Health check endpoint
+# ==========================================
+
+
+@app.get(
+    "/health",
+    response_model=HealthResponse,
+    status_code=status.HTTP_200_OK,
+    tags=["Health"],
+    summary="Check backend health",
+)
+def health_check() -> HealthResponse:
+    """Check whether the backend is responding."""
+
+    return HealthResponse(
+        status="healthy",
+        service=settings.APP_NAME,
+        version=settings.APP_VERSION,
+    )
