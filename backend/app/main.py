@@ -11,6 +11,8 @@ from app.api.exception_handlers import register_exception_handlers
 from app.api.health import router as health_router
 from app.api.task_exception_handlers import register_task_exception_handlers
 from app.api.v1.agents import router as agent_router
+from app.api.v1.execution import router as execution_router
+from app.api.v1.llm import router as llm_router
 from app.api.v1.tasks import router as task_router
 from app.core.config import settings
 
@@ -104,3 +106,9 @@ def health_check() -> HealthResponse:
         service=settings.APP_NAME,
         version=settings.APP_VERSION,
     )
+
+
+app.include_router(llm_router)
+
+
+app.include_router(execution_router)
