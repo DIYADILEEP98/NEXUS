@@ -7,7 +7,9 @@ Main entry point for the FastAPI backend application.
 from fastapi import FastAPI, status
 from pydantic import BaseModel
 
+from app.api.exception_handlers import register_exception_handlers
 from app.api.health import router as health_router
+from app.api.v1.agents import router as agent_router
 from app.core.config import settings
 
 # ==========================================
@@ -45,6 +47,13 @@ app = FastAPI(
     redoc_url="/redoc",
     openapi_url="/openapi.json",
 )
+
+
+# Register agent management APIs
+app.include_router(agent_router)
+
+# Register application exception handlers
+register_exception_handlers(app)
 # Register application routers.
 app.include_router(health_router)
 
