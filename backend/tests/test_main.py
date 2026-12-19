@@ -13,7 +13,6 @@ import pytest
 from app.core.config import Settings, settings
 from app.main import app
 
-
 # ==========================================
 # API testing helper
 # ==========================================
@@ -85,9 +84,7 @@ def test_response_content_type():
 
     response = request("GET", "/")
 
-    assert response.headers["content-type"].startswith(
-        "application/json"
-    )
+    assert response.headers["content-type"].startswith("application/json")
 
 
 # ==========================================

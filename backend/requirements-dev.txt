@@ -1,0 +1,15 @@
+# ==========================================
+# NEXUS - Development Dependencies
+# ==========================================
+
+# Include production dependencies
+-r requirements.txt
+
+# Automated testing
+pytest>=9.0,<10.0
+
+# Test coverage
+pytest-cov>=7.0,<8.0
+
+# Code quality and formatting
+ruff>=0.17,<1.0

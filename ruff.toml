@@ -1,0 +1,24 @@
+# NEXUS - Ruff Configuration
+
+target-version = "py314"
+line-length = 88
+
+src = ["backend"]
+
+[lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+    "UP",
+    "SIM",
+]
+
+[lint.isort]
+known-first-party = ["app"]
+
+[format]
+quote-style = "double"
+indent-style = "space"

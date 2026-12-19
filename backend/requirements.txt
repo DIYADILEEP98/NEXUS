@@ -1,5 +1,5 @@
 # ==========================================
-# NEXUS - Backend Dependencies
+# NEXUS - Production Dependencies
 # ==========================================
 
 # API framework
@@ -14,11 +14,21 @@ pydantic>=2.12,<3.0
 # Application configuration
 pydantic-settings>=2.12,<3.0
 
-# Environment variable management
+# Environment management
 python-dotenv>=1.2,<2.0
 
 # HTTP communication
 httpx>=0.28,<1.0
 
-# Automated testing
-pytest>=9.0,<10.0
+# ==========================================
+# Database Dependencies
+# ==========================================
+
+# PostgreSQL driver
+pg8000>=1.31,<2.0
+
+# ORM and database engine
+SQLAlchemy>=2.0.45,<2.1
+
+# Database migrations
+alembic>=1.17,<2.0

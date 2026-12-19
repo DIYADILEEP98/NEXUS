@@ -7,8 +7,8 @@ Main entry point for the FastAPI backend application.
 from fastapi import FastAPI, status
 from pydantic import BaseModel
 
+from app.api.health import router as health_router
 from app.core.config import settings
-
 
 # ==========================================
 # Response schemas
@@ -45,7 +45,8 @@ app = FastAPI(
     redoc_url="/redoc",
     openapi_url="/openapi.json",
 )
-
+# Register application routers.
+app.include_router(health_router)
 
 # ==========================================
 # Application information endpoint
