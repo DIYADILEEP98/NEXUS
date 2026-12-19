@@ -9,7 +9,9 @@ from pydantic import BaseModel
 
 from app.api.exception_handlers import register_exception_handlers
 from app.api.health import router as health_router
+from app.api.task_exception_handlers import register_task_exception_handlers
 from app.api.v1.agents import router as agent_router
+from app.api.v1.tasks import router as task_router
 from app.core.config import settings
 
 # ==========================================
@@ -51,6 +53,8 @@ app = FastAPI(
 
 # Register agent management APIs
 app.include_router(agent_router)
+app.include_router(task_router)
+register_task_exception_handlers(app)
 
 # Register application exception handlers
 register_exception_handlers(app)
