@@ -14,6 +14,7 @@ from app.api.v1.agents import router as agent_router
 from app.api.v1.execution import router as execution_router
 from app.api.v1.llm import router as llm_router
 from app.api.v1.tasks import router as task_router
+from app.api.v1.tools import router as tools_router
 from app.core.config import settings
 
 # ==========================================
@@ -112,3 +113,6 @@ app.include_router(llm_router)
 
 
 app.include_router(execution_router)
+
+
+app.include_router(tools_router)
