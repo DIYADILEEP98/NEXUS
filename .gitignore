@@ -109,3 +109,5 @@ frontend/upgrade_*.py
 /evaluations/rag/results/
 
 /demo-data/finance-v1/*.csv
+
+/evaluations/finance/results/

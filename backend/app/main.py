@@ -16,6 +16,7 @@ from app.api.v1.auth import router as auth_router
 from app.api.v1.documents import router as documents_router
 from app.api.v1.execution import router as execution_router
 from app.api.v1.files import router as files_router
+from app.api.v1.finance_ingestion import router as finance_ingestion_router
 from app.api.v1.intelligence import router as intelligence_router
 from app.api.v1.invoice_batch import router as invoice_batch_router
 from app.api.v1.invoice_upload import router as invoice_upload_router
@@ -136,6 +137,7 @@ app.include_router(tools_router)
 
 
 app.include_router(files_router)
+app.include_router(finance_ingestion_router)
 app.include_router(documents_router)
 app.include_router(ocr_router)
 app.include_router(invoice_upload_router)
