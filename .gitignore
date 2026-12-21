@@ -107,3 +107,5 @@ evaluations/phase1/execution*.json
 frontend/upgrade_*.py
 
 /evaluations/rag/results/
+
+/demo-data/finance-v1/*.csv
