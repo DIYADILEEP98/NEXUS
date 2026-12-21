@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { BookOpen } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -13,6 +14,11 @@ import {
 } from "lucide-react";
 
 const navigation = [
+  {
+    name: "Knowledge Intelligence",
+    href: "/knowledge",
+    icon: BookOpen,
+  },
   {
     name: "Executive Overview",
     href: "/",
@@ -127,3 +133,4 @@ export default function NexusShell({
     </div>
   );
 }
+

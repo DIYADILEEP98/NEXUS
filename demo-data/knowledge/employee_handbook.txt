@@ -1,0 +1,54 @@
+﻿GULF HORIZON MANUFACTURING LLC
+Enterprise Employee Handbook
+Version 1.0 - Synthetic Demonstration Document
+
+SECTION 1 - ANNUAL LEAVE
+
+Full-time employees receive 30 calendar days of annual
+leave after completing one year of continuous service.
+
+Leave requests must be submitted at least 14 days
+before the proposed start date.
+
+Department manager approval is mandatory.
+
+SECTION 2 - REMOTE WORK
+
+Eligible employees may work remotely up to two days
+per week after completing their probation period.
+
+Remote work requires written approval from the
+department manager.
+
+SECTION 3 - BUSINESS TRAVEL
+
+Domestic travel accommodation is limited to AED 500
+per night.
+
+International accommodation is limited to AED 900
+per night.
+
+Daily meal reimbursement is limited to AED 150.
+
+All reimbursement requests must include receipts
+and must be submitted within 10 working days.
+
+SECTION 4 - PROCUREMENT
+
+Purchases below AED 5000 require department
+manager approval.
+
+Purchases from AED 5000 up to and including AED 25000
+require finance manager approval.
+
+Purchases exceeding AED 25000 require CFO approval.
+
+SECTION 5 - INFORMATION SECURITY
+
+Employees must use multi-factor authentication.
+
+Confidential company documents must not be uploaded
+to unauthorized external AI platforms.
+
+Suspected security incidents must be reported
+within 24 hours.
