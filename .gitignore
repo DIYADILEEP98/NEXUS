@@ -83,3 +83,25 @@ desktop.ini
 *.tmp
 *.bak
 temp/
+# NEXUS local backups
+dashboard_backup_*/
+phase*_backup_*/
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+.venv/
+
+# Generated files
+node_modules/
+.next/
+__pycache__/
+*.pyc
+*.log
+
+# Local evaluation outputs
+evaluations/phase1/execution*.json
+
+# Temporary upgrade scripts
+frontend/upgrade_*.py
