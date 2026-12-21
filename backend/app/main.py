@@ -4,6 +4,9 @@ NEXUS - Autonomous Enterprise AI Agent Platform
 Main entry point for the FastAPI backend application.
 """
 
+from app.api.v1.finance_reviews import router as finance_reviews_router
+from app.api.v1.finance_forecast import router as finance_forecast_router
+from app.api.v1.finance_copilot import router as finance_copilot_router
 from fastapi import FastAPI, status
 from pydantic import BaseModel
 
@@ -17,6 +20,7 @@ from app.api.v1.documents import router as documents_router
 from app.api.v1.execution import router as execution_router
 from app.api.v1.files import router as files_router
 from app.api.v1.finance_ingestion import router as finance_ingestion_router
+from app.api.v1.finance_analytics import router as finance_analytics_router
 from app.api.v1.intelligence import router as intelligence_router
 from app.api.v1.invoice_batch import router as invoice_batch_router
 from app.api.v1.invoice_upload import router as invoice_upload_router
@@ -138,6 +142,10 @@ app.include_router(tools_router)
 
 app.include_router(files_router)
 app.include_router(finance_ingestion_router)
+app.include_router(finance_analytics_router)
+app.include_router(finance_forecast_router)
+app.include_router(finance_copilot_router)
+app.include_router(finance_reviews_router)
 app.include_router(documents_router)
 app.include_router(ocr_router)
 app.include_router(invoice_upload_router)
