@@ -34,9 +34,14 @@ from app.schemas import (
 class AgentService:
     """Manage AI agent business operations."""
 
-    def __init__(self, db: Session) -> None:
+    def __init__(
+        self,
+        db: Session,
+        *,
+        repository: AgentRepository | None = None,
+    ) -> None:
         self.db = db
-        self.repository = AgentRepository(db)
+        self.repository = repository if repository is not None else AgentRepository(db)
 
     # ==========================================
     # Transaction Management

@@ -52,7 +52,7 @@ def mock_provider():
 
 
 @pytest.fixture
-def client(mock_provider):
+def client(_business_identity, mock_provider):
     """Create an isolated FastAPI test client."""
 
     with (

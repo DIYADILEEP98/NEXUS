@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 
 class ToolCategory(StrEnum):
@@ -88,7 +88,7 @@ class ToolCall(BaseModel):
 
     model_config = ConfigDict(
         extra="forbid",
-        str_strip_whitespace=True,
+        str_strip_whitespace=False,
         allow_inf_nan=False,
     )
 
@@ -111,6 +111,12 @@ class ToolCall(BaseModel):
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC),
     )
+
+    @field_validator("tool_name", mode="before")
+    @classmethod
+    def normalize_tool_name(cls, value: object) -> object:
+        """Trim tool names while preserving argument whitespace."""
+        return value.strip() if isinstance(value, str) else value
 
 
 class ToolResult(BaseModel):

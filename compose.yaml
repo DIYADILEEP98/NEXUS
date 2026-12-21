@@ -2,7 +2,7 @@
 
 services:
   postgres:
-    image: postgres:17
+    image: pgvector/pgvector:pg17-trixie
     container_name: nexus-postgres
     restart: unless-stopped
 

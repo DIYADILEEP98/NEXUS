@@ -16,7 +16,7 @@ AGENTS = "/api/v1/agents"
 
 
 @pytest.fixture
-def client(db_session):
+def client(_task_database_identity, db_session):
     """Use an isolated database transaction."""
 
     def override_get_db():
@@ -393,3 +393,31 @@ def test_task_database_failure_api(client):
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "TASK_DATABASE_ERROR"
     assert "Confidential database failure" not in response.text
+
+
+@pytest.fixture
+def _task_database_identity(
+    db_session,
+    _business_identity,
+):
+    """Provide an existing database user for agent ownership."""
+
+    from uuid import uuid4
+
+    from app.core.passwords import password_service
+    from app.repositories.user import UserRepository
+
+    account = UserRepository(db_session).create(
+        email=f"task-manager-{uuid4().hex}@example.com",
+        full_name="Task Test Manager",
+        password_hash=password_service.hash_password(
+            password_service.generate_password()
+        ),
+    )
+
+    _business_identity.id = account.id
+    _business_identity.email = account.email
+
+    db_session.commit()
+
+    return _business_identity

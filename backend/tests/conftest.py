@@ -51,3 +51,64 @@ def db_session() -> Generator[Session]:
             # Undo all test changes.
             if transaction.is_active:
                 transaction.rollback()
+
+
+@pytest.fixture
+def _business_identity(monkeypatch):
+    """Provide a verified test manager for business API tests."""
+
+    from datetime import UTC, datetime
+    from uuid import uuid4
+
+    from app.api.v1.auth import get_current_user
+    from app.main import app
+    from app.models.user import UserRole
+    from app.schemas.auth import UserResponse
+
+    now = datetime.now(UTC)
+
+    user = UserResponse(
+        id=uuid4(),
+        email="manager@example.com",
+        full_name="NEXUS Test Manager",
+        role=UserRole.MANAGER,
+        department="Testing",
+        is_active=True,
+        is_verified=True,
+        created_at=now,
+        updated_at=now,
+    )
+
+    def authenticated_user():
+        return user
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        authenticated_user,
+    )
+
+    return user
+
+
+@pytest.fixture(autouse=True)
+def isolated_security_audit(monkeypatch):
+    """Capture automatic security audit events during tests."""
+
+    from app.middleware import security_audit
+
+    captured = []
+
+    class TestAuditService:
+        @staticmethod
+        def record_independent(event):
+            captured.append(event)
+            return event.event_id
+
+    monkeypatch.setattr(
+        security_audit,
+        "AuditLogService",
+        TestAuditService,
+    )
+
+    return captured

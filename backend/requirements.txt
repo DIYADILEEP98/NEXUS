@@ -32,3 +32,26 @@ SQLAlchemy>=2.0.45,<2.1
 
 # Database migrations
 alembic>=1.17,<2.0
+
+# Excel spreadsheet processing
+openpyxl>=3.1.5,<4.0
+defusedxml>=0.7.1,<1.0
+
+# File upload processing
+python-multipart>=0.0.20,<1.0
+
+# PDF document processing
+PyMuPDF>=1.26,<2.0
+
+# Optical character recognition
+pytesseract>=0.3.13,<1.0
+Pillow>=12.0,<14.0
+
+# Vector database integration
+pgvector>=0.4,<1.0
+
+
+# Authentication and security
+PyJWT>=2.10,<3
+pwdlib[argon2]>=0.3,<1
+email-validator>=2.2,<3

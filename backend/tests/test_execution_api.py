@@ -18,7 +18,7 @@ BASE_URL = "/api/v1/tasks"
 
 
 @pytest.fixture
-def client(db_session: Session):
+def client(_business_identity, db_session: Session):
     """Use the isolated test database session."""
 
     previous = app.dependency_overrides.copy()
@@ -37,8 +37,34 @@ def client(db_session: Session):
 
 
 @pytest.fixture
-def agent(db_session: Session):
+def execution_identity(db_session, _business_identity):
+    """Create a database-backed execution test identity."""
+
+    from app.core.passwords import password_service
+    from app.repositories.user import UserRepository
+
+    account = UserRepository(db_session).create(
+        email=f"execution-{uuid4().hex}@example.com",
+        full_name="Execution Test Manager",
+        password_hash=password_service.hash_password(
+            password_service.generate_password()
+        ),
+    )
+
+    db_session.flush()
+
+    _business_identity.id = account.id
+    _business_identity.email = account.email
+
+    return _business_identity
+
+
+@pytest.fixture
+def agent(db_session: Session, execution_identity):
     instance = Agent(
+        owner_id=execution_identity.id,
+        department=execution_identity.department,
+        assigned_user_id=None,
         name=f"Execution API Agent {uuid4().hex[:8]}",
         agent_type=AgentType.FINANCE,
         status=AgentStatus.ACTIVE,
@@ -55,8 +81,11 @@ def agent(db_session: Session):
 
 
 @pytest.fixture
-def task(db_session: Session, agent):
+def task(db_session: Session, agent, execution_identity):
     instance = Task(
+        owner_id=execution_identity.id,
+        department=execution_identity.department,
+        assigned_user_id=None,
         title="Execution API integration test",
         agent_id=agent.id,
         status=TaskStatus.QUEUED,
@@ -416,3 +445,79 @@ def test_execution_openapi_registration(client):
 
     assert endpoint in paths
     assert "post" in paths[endpoint]
+
+
+def test_cross_department_execution_denied(client, task, db_session, mock_generate):
+    """Prevent execution of another department's task."""
+
+    task.department = "Finance"
+    db_session.commit()
+
+    response = client.post(f"{BASE_URL}/{task.id}/execute")
+
+    assert response.status_code == 404
+    mock_generate.assert_not_awaited()
+
+    db_session.refresh(task)
+    assert task.status == TaskStatus.QUEUED
+
+
+def test_cross_department_task_read_denied(client, task, db_session):
+    """Prevent unauthorized task retrieval."""
+
+    task.department = "Finance"
+    db_session.flush()
+
+    response = client.get(f"{BASE_URL}/{task.id}")
+
+    assert response.status_code == 404
+
+
+def test_cross_department_task_list_hidden(client, task, db_session):
+    """Exclude unauthorized tasks from search results."""
+
+    task.department = "Finance"
+    task.title = f"Restricted-{uuid4().hex}"
+    db_session.flush()
+
+    response = client.get(
+        BASE_URL,
+        params={"search": task.title},
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["total"] == 0
+    assert data["items"] == []
+
+
+def test_cross_department_task_cancel_denied(client, task, db_session):
+    """Prevent unauthorized task cancellation."""
+
+    task.department = "Finance"
+    db_session.commit()
+
+    response = client.post(
+        f"{BASE_URL}/{task.id}/cancel",
+        json={"reason": "Security isolation test"},
+    )
+
+    assert response.status_code == 404
+
+    db_session.refresh(task)
+    assert task.status == TaskStatus.QUEUED
+
+
+def test_viewer_execution_denied(client, task, execution_identity, mock_generate):
+    """Viewers cannot execute AI tasks."""
+
+    from app.models.user import UserRole
+
+    execution_identity.role = UserRole.VIEWER
+
+    response = client.post(f"{BASE_URL}/{task.id}/execute")
+
+    assert response.status_code == 403
+    mock_generate.assert_not_awaited()

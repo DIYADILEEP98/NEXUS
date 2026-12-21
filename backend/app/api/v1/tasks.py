@@ -9,9 +9,13 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
+from fastapi import Depends as RBACDepends
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from sqlalchemy.orm import Session
 
+from app.api.permissions import require_permissions
+from app.api.v1.auth import CurrentUser
+from app.core.permissions import Permission
 from app.database.dependencies import get_db
 from app.models.enums import TaskPriority, TaskStatus
 from app.schemas.task import (
@@ -24,6 +28,7 @@ from app.schemas.task import (
     TaskUpdate,
 )
 from app.services import TaskLifecycleService
+from app.services.scoped_task import ScopedTaskLifecycleService
 
 router = APIRouter(
     prefix="/api/v1/tasks",
@@ -76,10 +81,11 @@ class TaskFailure(BaseModel):
 
 def get_task_service(
     db: Annotated[Session, Depends(get_db)],
+    user: CurrentUser,
 ) -> TaskLifecycleService:
     """Provide task lifecycle service."""
 
-    return TaskLifecycleService(db)
+    return ScopedTaskLifecycleService(db, user)
 
 
 TaskServiceDependency = Annotated[
@@ -98,6 +104,7 @@ TaskServiceDependency = Annotated[
     response_model=TaskResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create a task",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_CREATE))],
 )
 def create_task(
     data: TaskCreate,
@@ -115,6 +122,7 @@ def create_task(
     "",
     response_model=TaskListResponse,
     summary="List and filter tasks",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_READ))],
 )
 def list_tasks(
     service: TaskServiceDependency,
@@ -149,6 +157,7 @@ def list_tasks(
     "/{task_id}",
     response_model=TaskResponse,
     summary="Retrieve a task",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_READ))],
 )
 def get_task(
     task_id: UUID,
@@ -166,6 +175,7 @@ def get_task(
     "/{task_id}",
     response_model=TaskResponse,
     summary="Update a pending task",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_UPDATE))],
 )
 def update_task(
     task_id: UUID,
@@ -184,6 +194,7 @@ def update_task(
     "/{task_id}/assign",
     response_model=TaskResponse,
     summary="Assign an AI agent",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_UPDATE))],
 )
 def assign_agent(
     task_id: UUID,
@@ -205,6 +216,7 @@ def assign_agent(
     "/{task_id}/unassign",
     response_model=TaskResponse,
     summary="Remove agent assignment",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_UPDATE))],
 )
 def unassign_agent(
     task_id: UUID,
@@ -222,6 +234,7 @@ def unassign_agent(
     "/{task_id}/queue",
     response_model=TaskResponse,
     summary="Queue a task",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_EXECUTE))],
 )
 def queue_task(
     task_id: UUID,
@@ -239,6 +252,7 @@ def queue_task(
     "/{task_id}/start",
     response_model=TaskResponse,
     summary="Mark a task as running",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_EXECUTE))],
 )
 def start_task(
     task_id: UUID,
@@ -256,6 +270,7 @@ def start_task(
     "/{task_id}/request-approval",
     response_model=TaskResponse,
     summary="Submit results for human approval",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_EXECUTE))],
 )
 def request_approval(
     task_id: UUID,
@@ -277,6 +292,7 @@ def request_approval(
     "/{task_id}/approve",
     response_model=TaskResponse,
     summary="Approve proposed task results",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_APPROVE))],
 )
 def approve_task(
     task_id: UUID,
@@ -298,6 +314,7 @@ def approve_task(
     "/{task_id}/reject",
     response_model=TaskResponse,
     summary="Reject proposed task results",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_APPROVE))],
 )
 def reject_task(
     task_id: UUID,
@@ -319,6 +336,7 @@ def reject_task(
     "/{task_id}/complete",
     response_model=TaskResponse,
     summary="Record successful execution results",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_APPROVE))],
 )
 def complete_task(
     task_id: UUID,
@@ -340,6 +358,7 @@ def complete_task(
     "/{task_id}/fail",
     response_model=TaskResponse,
     summary="Record execution failure",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_UPDATE))],
 )
 def fail_task(
     task_id: UUID,
@@ -361,6 +380,7 @@ def fail_task(
     "/{task_id}/retry",
     response_model=TaskResponse,
     summary="Retry a failed task",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_EXECUTE))],
 )
 def retry_task(
     task_id: UUID,
@@ -378,6 +398,7 @@ def retry_task(
     "/{task_id}/cancel",
     response_model=TaskResponse,
     summary="Cancel an eligible task",
+    dependencies=[RBACDepends(require_permissions(Permission.TASK_CANCEL))],
 )
 def cancel_task(
     task_id: UUID,

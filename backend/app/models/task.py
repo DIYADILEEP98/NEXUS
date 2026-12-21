@@ -9,6 +9,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
+import sqlalchemy as ownership_sa
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -21,6 +22,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import mapped_column as ownership_column
 
 from app.database.base import Base
 from app.database.mixins import TimestampMixin, UUIDMixin
@@ -147,4 +149,30 @@ class Task(UUIDMixin, TimestampMixin, Base):
     agent: Mapped[Agent | None] = relationship(
         "Agent",
         back_populates="tasks",
+    )
+
+    owner_id = ownership_column(
+        ownership_sa.Uuid(),
+        ownership_sa.ForeignKey(
+            "nexus.users.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
+    )
+
+    assigned_user_id = ownership_column(
+        ownership_sa.Uuid(),
+        ownership_sa.ForeignKey(
+            "nexus.users.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
+    )
+
+    department = ownership_column(
+        ownership_sa.String(100),
+        nullable=True,
+        index=True,
     )

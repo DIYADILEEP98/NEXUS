@@ -7,6 +7,7 @@ and operational settings.
 
 from typing import TYPE_CHECKING
 
+import sqlalchemy as ownership_sa
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -19,6 +20,7 @@ from sqlalchemy import (
     true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import mapped_column as ownership_column
 
 from app.database.base import Base
 from app.database.mixins import TimestampMixin, UUIDMixin
@@ -163,4 +165,24 @@ class Agent(UUIDMixin, TimestampMixin, Base):
         "Task",
         back_populates="agent",
         passive_deletes=True,
+    )
+
+    owner_id = ownership_column(
+        ownership_sa.Uuid(),
+        ownership_sa.ForeignKey(
+            "nexus.users.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
+    )
+
+    assigned_user_id = ownership_column(
+        ownership_sa.Uuid(),
+        ownership_sa.ForeignKey(
+            "nexus.users.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
     )

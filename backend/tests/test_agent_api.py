@@ -26,7 +26,7 @@ BASE_URL = "/api/v1/agents"
 
 
 @pytest.fixture
-def client(db_session):
+def client(_business_identity, db_session):
     """Use an isolated database session for API tests."""
 
     def override_get_db():
@@ -358,3 +358,47 @@ def test_agent_api_database_failure(client):
     assert data["error"]["code"] == "DATABASE_UNAVAILABLE"
 
     assert "Simulated internal database failure" not in response.text
+
+
+@pytest.fixture
+def _business_identity(db_session, monkeypatch):
+    """Create a temporary database-backed test identity."""
+
+    from datetime import UTC, datetime
+    from uuid import uuid4
+
+    from app.api.v1.auth import get_current_user
+    from app.core.passwords import password_service
+    from app.models.user import UserRole
+    from app.repositories.user import UserRepository
+    from app.schemas.auth import UserResponse
+
+    account = UserRepository(db_session).create(
+        email=f"agent-security-{uuid4().hex}@example.com",
+        full_name="Agent Test Manager",
+        password_hash=password_service.hash_password(
+            password_service.generate_password()
+        ),
+    )
+
+    now = datetime.now(UTC)
+
+    identity = UserResponse(
+        id=account.id,
+        email=account.email,
+        full_name=account.full_name,
+        role=UserRole.MANAGER,
+        department="Sales",
+        is_active=True,
+        is_verified=True,
+        created_at=now,
+        updated_at=now,
+    )
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: identity,
+    )
+
+    return identity

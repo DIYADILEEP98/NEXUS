@@ -8,11 +8,17 @@ SQLAlchemy metadata and administrator credentials.
 from logging.config import fileConfig
 from pathlib import Path
 
+from dotenv import dotenv_values
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import URL, create_engine, pool
+from sqlalchemy.dialects.postgresql.base import ischema_names
+
 import app.models  # noqa: F401
 from alembic import context
 from app.database.base import Base
-from dotenv import dotenv_values
-from sqlalchemy import URL, create_engine, pool
+
+# Register schema-qualified PostgreSQL vector type.
+ischema_names["nexus.vector"] = Vector
 
 # ==========================================
 # Alembic Configuration
@@ -47,16 +53,11 @@ required_variables = [
     "POSTGRES_PASSWORD",
 ]
 
-missing_variables = [
-    key
-    for key in required_variables
-    if not env_config.get(key)
-]
+missing_variables = [key for key in required_variables if not env_config.get(key)]
 
 if missing_variables:
     raise RuntimeError(
-        "Missing database configuration: "
-        + ", ".join(missing_variables)
+        "Missing database configuration: " + ", ".join(missing_variables)
     )
 
 
@@ -93,10 +94,7 @@ def include_name(name, type_, parent_names):
         return name == "nexus"
 
     if type_ == "table":
-        return (
-            parent_names["schema_qualified_table_name"]
-            in target_metadata.tables
-        )
+        return parent_names["schema_qualified_table_name"] in target_metadata.tables
 
     return True
 
@@ -141,7 +139,6 @@ def run_migrations_online() -> None:
 
     try:
         with engine.connect() as connection:
-
             context.configure(
                 connection=connection,
                 target_metadata=target_metadata,

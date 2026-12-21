@@ -3,8 +3,11 @@
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
+from fastapi import Depends as RBACDepends
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.api.permissions import require_permissions
+from app.core.permissions import Permission
 from app.tools.catalog import tool_registry
 from app.tools.exceptions import (
     ToolExecutionError,
@@ -70,6 +73,7 @@ class ToolExecutionResponse(BaseModel):
     "",
     response_model=ToolListResponse,
     summary="List available AI tools",
+    dependencies=[RBACDepends(require_permissions(Permission.LLM_EXECUTE))],
 )
 def list_tools() -> ToolListResponse:
     """Return enabled and permitted enterprise tools."""
@@ -92,6 +96,7 @@ def list_tools() -> ToolListResponse:
         502: {"description": "AI tool selection failed"},
         504: {"description": "Tool selection timed out"},
     },
+    dependencies=[RBACDepends(require_permissions(Permission.LLM_EXECUTE))],
 )
 async def execute_tool(
     request: ToolExecutionRequest,
@@ -140,6 +145,7 @@ async def execute_tool(
     "/{tool_name}",
     response_model=ToolDetailResponse,
     summary="Retrieve AI tool details",
+    dependencies=[RBACDepends(require_permissions(Permission.LLM_EXECUTE))],
 )
 def get_tool(tool_name: str) -> ToolDetailResponse:
     """Retrieve metadata for a permitted tool."""

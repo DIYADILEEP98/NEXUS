@@ -4,8 +4,11 @@ from collections.abc import AsyncGenerator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import Depends as RBACDepends
 from pydantic import BaseModel
 
+from app.api.permissions import require_permissions
+from app.core.permissions import Permission
 from app.llm.exceptions import (
     LLMConfigurationError,
     LLMError,
@@ -60,11 +63,9 @@ ProviderDependency = Annotated[
     response_model=LLMHealthResponse,
     summary="Check AI provider health",
     responses={
-        503: {
-            "model": LLMHealthResponse,
-            "description": "AI provider unavailable",
-        }
+        503: {"model": LLMHealthResponse, "description": "AI provider unavailable"}
     },
+    dependencies=[RBACDepends(require_permissions(Permission.LLM_EXECUTE))],
 )
 async def check_llm_health(
     response: Response,
@@ -88,6 +89,7 @@ async def check_llm_health(
     "/models",
     response_model=ModelListResponse,
     summary="List installed AI models",
+    dependencies=[RBACDepends(require_permissions(Permission.LLM_EXECUTE))],
 )
 async def list_models(
     provider: ProviderDependency,
@@ -132,6 +134,7 @@ async def list_models(
         503: {"description": "AI provider unavailable"},
         504: {"description": "AI generation timed out"},
     },
+    dependencies=[RBACDepends(require_permissions(Permission.LLM_EXECUTE))],
 )
 async def generate_response(
     request: LLMRequest,

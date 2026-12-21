@@ -11,11 +11,28 @@ from app.api.exception_handlers import register_exception_handlers
 from app.api.health import router as health_router
 from app.api.task_exception_handlers import register_task_exception_handlers
 from app.api.v1.agents import router as agent_router
+from app.api.v1.audit_logs import router as audit_logs_router
+from app.api.v1.auth import router as auth_router
+from app.api.v1.documents import router as documents_router
 from app.api.v1.execution import router as execution_router
+from app.api.v1.files import router as files_router
+from app.api.v1.intelligence import router as intelligence_router
+from app.api.v1.invoice_batch import router as invoice_batch_router
+from app.api.v1.invoice_upload import router as invoice_upload_router
+from app.api.v1.invoices import router as invoices_router
+from app.api.v1.knowledge import router as knowledge_router
+from app.api.v1.knowledge_management import router as knowledge_management_router
+from app.api.v1.knowledge_upload import router as knowledge_upload_router
 from app.api.v1.llm import router as llm_router
+from app.api.v1.ocr import router as ocr_router
+from app.api.v1.rag import router as rag_router
+from app.api.v1.reports import router as reports_router
+from app.api.v1.security_analytics import router as security_analytics_router
+from app.api.v1.security_indicators import router as security_indicators_router
 from app.api.v1.tasks import router as task_router
 from app.api.v1.tools import router as tools_router
 from app.core.config import settings
+from app.middleware.request_tracking import RequestTrackingMiddleware
 
 # ==========================================
 # Response schemas
@@ -116,3 +133,28 @@ app.include_router(execution_router)
 
 
 app.include_router(tools_router)
+
+
+app.include_router(files_router)
+app.include_router(documents_router)
+app.include_router(ocr_router)
+app.include_router(invoice_upload_router)
+app.include_router(invoice_batch_router)
+app.include_router(invoices_router)
+app.include_router(reports_router)
+app.include_router(intelligence_router)
+app.include_router(knowledge_router)
+app.include_router(knowledge_upload_router)
+app.include_router(knowledge_management_router)
+app.include_router(rag_router)
+
+app.include_router(auth_router)
+
+
+app.add_middleware(RequestTrackingMiddleware)
+
+app.include_router(audit_logs_router)
+
+app.include_router(security_analytics_router)
+
+app.include_router(security_indicators_router)

@@ -9,10 +9,15 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
+from fastapi import Depends as RBACDepends
 from sqlalchemy.orm import Session
 
+from app.api.permissions import require_permissions
+from app.api.v1.auth import CurrentUser
+from app.core.permissions import Permission
 from app.database.dependencies import get_db
 from app.models.enums import AgentStatus, AgentType
+from app.repositories.scoped_agent import ScopedAgentRepository
 from app.schemas import (
     AgentCreate,
     AgentListResponse,
@@ -38,11 +43,15 @@ router = APIRouter(
 
 
 def get_agent_service(
+    user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
 ) -> AgentService:
     """Provide an agent service instance."""
 
-    return AgentService(db)
+    return AgentService(
+        db,
+        repository=ScopedAgentRepository(db, user),
+    )
 
 
 AgentServiceDependency = Annotated[
@@ -61,6 +70,7 @@ AgentServiceDependency = Annotated[
     response_model=AgentResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create an AI agent",
+    dependencies=[RBACDepends(require_permissions(Permission.AGENT_CREATE))],
 )
 def create_agent(
     data: AgentCreate,
@@ -80,6 +90,7 @@ def create_agent(
     "",
     response_model=AgentListResponse,
     summary="List and search AI agents",
+    dependencies=[RBACDepends(require_permissions(Permission.AGENT_READ))],
 )
 def list_agents(
     service: AgentServiceDependency,
@@ -119,6 +130,7 @@ def list_agents(
     "/{agent_id}",
     response_model=AgentResponse,
     summary="Retrieve an AI agent",
+    dependencies=[RBACDepends(require_permissions(Permission.AGENT_READ))],
 )
 def get_agent(
     agent_id: UUID,
@@ -142,6 +154,7 @@ def get_agent(
     "/{agent_id}",
     response_model=AgentResponse,
     summary="Update an AI agent",
+    dependencies=[RBACDepends(require_permissions(Permission.AGENT_UPDATE))],
 )
 def update_agent(
     agent_id: UUID,
@@ -162,6 +175,7 @@ def update_agent(
     "/{agent_id}/activate",
     response_model=AgentResponse,
     summary="Activate an AI agent",
+    dependencies=[RBACDepends(require_permissions(Permission.AGENT_UPDATE))],
 )
 def activate_agent(
     agent_id: UUID,
@@ -181,6 +195,7 @@ def activate_agent(
     "/{agent_id}/deactivate",
     response_model=AgentResponse,
     summary="Deactivate an AI agent",
+    dependencies=[RBACDepends(require_permissions(Permission.AGENT_UPDATE))],
 )
 def deactivate_agent(
     agent_id: UUID,
@@ -200,6 +215,7 @@ def deactivate_agent(
     "/{agent_id}/disable",
     response_model=AgentResponse,
     summary="Disable an AI agent",
+    dependencies=[RBACDepends(require_permissions(Permission.AGENT_UPDATE))],
 )
 def disable_agent(
     agent_id: UUID,
@@ -219,6 +235,7 @@ def disable_agent(
     "/{agent_id}/archive",
     response_model=AgentResponse,
     summary="Archive an AI agent",
+    dependencies=[RBACDepends(require_permissions(Permission.AGENT_ARCHIVE))],
 )
 def archive_agent(
     agent_id: UUID,
@@ -238,6 +255,7 @@ def archive_agent(
     "/{agent_id}/restore",
     response_model=AgentResponse,
     summary="Restore an archived AI agent",
+    dependencies=[RBACDepends(require_permissions(Permission.AGENT_ARCHIVE))],
 )
 def restore_agent(
     agent_id: UUID,

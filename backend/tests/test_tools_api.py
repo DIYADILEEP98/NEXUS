@@ -24,7 +24,9 @@ INSTRUCTION = (
 
 
 @pytest.fixture
-def client():
+def client(
+    _business_identity,
+):
     with TestClient(app) as test_client:
         yield test_client
 
