@@ -7,6 +7,11 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.api.v1.knowledge import KnowledgeCitation
+from app.rag.relevance import (
+    leave_notice,
+    select_notice,
+    supports_notice,
+)
 
 
 class RAGGenerationError(Exception):
@@ -98,6 +103,14 @@ class RAGAnswerEngine:
 
         if not sources:
             return self.fallback(question, started)
+
+        is_leave_notice = leave_notice(question)
+
+        if is_leave_notice:
+            sources = select_notice(question, sources)
+
+            if not sources:
+                return self.fallback(question, started)
 
         context = []
         selected = {}
@@ -224,6 +237,9 @@ class RAGAnswerEngine:
             if len(quote) < 10 or quote not in content:
                 return self.fallback(question, started)
 
+            if is_leave_notice and not supports_notice(quote):
+                continue
+
             identity = (source.chunk_id, quote)
 
             if identity in seen:
@@ -247,7 +263,11 @@ class RAGAnswerEngine:
 
         return RAGAnswer(
             question=question,
-            answer=generated.answer,
+            answer=(
+                citations[0].quote
+                if is_leave_notice
+                else generated.answer
+            ),
             status="citations_verified",
             model=self.MODEL,
             provider=self.PROVIDER,

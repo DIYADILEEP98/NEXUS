@@ -105,3 +105,5 @@ evaluations/phase1/execution*.json
 
 # Temporary upgrade scripts
 frontend/upgrade_*.py
+
+/evaluations/rag/results/

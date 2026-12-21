@@ -1,0 +1,101 @@
+﻿[
+  {
+    "id": "HR01",
+    "question": "How many annual leave days are provided after one year of continuous service?",
+    "source": "employee_handbook.txt",
+    "expected": "\\b30\\s+(?:calendar\\s+)?days?\\b",
+    "topic": "annual leave"
+  },
+  {
+    "id": "HR02",
+    "question": "How many days in advance must leave requests be submitted?",
+    "source": "employee_handbook.txt",
+    "expected": "\\b14\\s+days?\\b",
+    "topic": "leave requests"
+  },
+  {
+    "id": "HR03",
+    "question": "How many days per week can eligible employees work remotely?",
+    "source": "employee_handbook.txt",
+    "expected": "\\b(?:two|2)\\s+days?\\b",
+    "topic": "remotely"
+  },
+  {
+    "id": "HR04",
+    "question": "What is the domestic travel accommodation limit per night?",
+    "source": "employee_handbook.txt",
+    "expected": "\\b500\\b",
+    "topic": "domestic"
+  },
+  {
+    "id": "HR05",
+    "question": "What is the international accommodation limit per night?",
+    "source": "employee_handbook.txt",
+    "expected": "\\b900\\b",
+    "topic": "international"
+  },
+  {
+    "id": "HR06",
+    "question": "What is the daily meal reimbursement limit?",
+    "source": "employee_handbook.txt",
+    "expected": "\\b150\\b",
+    "topic": "meal"
+  },
+  {
+    "id": "FIN01",
+    "question": "What is the monthly approved marketing budget?",
+    "source": "finance_policy.txt",
+    "expected": "\\b45000\\b",
+    "topic": "marketing"
+  },
+  {
+    "id": "FIN02",
+    "question": "What is the monthly approved operations budget?",
+    "source": "finance_policy.txt",
+    "expected": "\\b120000\\b",
+    "topic": "operations"
+  },
+  {
+    "id": "FIN03",
+    "question": "What is the monthly information technology budget?",
+    "source": "finance_policy.txt",
+    "expected": "\\b35000\\b",
+    "topic": "information technology"
+  },
+  {
+    "id": "FIN04",
+    "question": "What is the monthly human resources budget?",
+    "source": "finance_policy.txt",
+    "expected": "\\b25000\\b",
+    "topic": "human resources"
+  },
+  {
+    "id": "FIN05",
+    "question": "What is the monthly sales budget?",
+    "source": "finance_policy.txt",
+    "expected": "\\b60000\\b",
+    "topic": "sales"
+  },
+  {
+    "id": "FIN06",
+    "question": "What are the standard supplier payment terms?",
+    "source": "finance_policy.txt",
+    "expected": "\\b30\\s+days?\\b",
+    "topic": "payment terms"
+  },
+  {
+    "id": "NEG01",
+    "question": "What is the annual salary of the company CEO?",
+    "unanswerable": true
+  },
+  {
+    "id": "NEG02",
+    "question": "What is the company stock price target for 2030?",
+    "unanswerable": true
+  },
+  {
+    "id": "NEG03",
+    "question": "How many manufacturing factories does the company own in Germany?",
+    "unanswerable": true
+  }
+]
