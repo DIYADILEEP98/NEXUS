@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { ChartColumn } from "lucide-react";
 import { BookOpen } from "lucide-react";
 import Link from "next/link";
 
@@ -14,6 +15,11 @@ import {
 } from "lucide-react";
 
 const navigation = [
+  {
+    name: "AI Evaluations",
+    href: "/evaluations",
+    icon: ChartColumn,
+  },
   {
     name: "Knowledge Intelligence",
     href: "/knowledge",
@@ -133,4 +139,5 @@ export default function NexusShell({
     </div>
   );
 }
+
 
