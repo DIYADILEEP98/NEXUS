@@ -1,0 +1,336 @@
+{
+  "name": "NEXUS health alerts",
+  "nodes": [
+    {
+      "name": "Schedule Trigger",
+      "id": "487e3bea-f639-4707-94c4-f8985d8bce95",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "HTTP Request",
+      "id": "b6036224-b2f6-4116-8d6c-7ca3a8c3ed78",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:8000/health",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "If",
+      "id": "4568d4a2-6272-4718-b8c3-f6dc0099893d",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9425cee4-0feb-461a-b77c-0ad7cfbf72c1",
+              "leftValue": "={{ String($json.status ?? \"\") }}",
+              "rightValue": "healthy",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "System Healthy",
+      "id": "765cba23-2c00-44ac-981e-8463de5a01da",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        -120
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dec01d9c-ce42-4df7-a08f-cd42fab7159b",
+              "name": "system",
+              "value": "NEXUS",
+              "type": "string"
+            },
+            {
+              "id": "ec8cc388-a7cc-4980-8ae4-236d9e90030a",
+              "name": "status",
+              "value": "HEALTHY",
+              "type": "string"
+            },
+            {
+              "id": "f627e8c8-817b-4102-885d-b9e68a185384",
+              "name": "severity",
+              "value": "INFO",
+              "type": "string"
+            },
+            {
+              "id": "ca2166b0-39f7-4a00-8557-1742b03c7080",
+              "name": "message",
+              "value": "NEXUS backend is operating normally",
+              "type": "string"
+            },
+            {
+              "id": "19b80493-7e51-4027-8fb7-94ef7834bcec",
+              "name": "checked_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "System Alert",
+      "id": "c8b9a883-bd44-4d84-bd1a-54a0daec8111",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        120
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c8c4e6b7-c0a6-4124-bffe-1d157b8b308b",
+              "name": "system",
+              "value": "NEXUS",
+              "type": "string"
+            },
+            {
+              "id": "526a4147-e737-4b76-b8bb-4ba80af23bc1",
+              "name": "status",
+              "value": "UNHEALTHY",
+              "type": "string"
+            },
+            {
+              "id": "9e2231ba-7399-4ce8-8bda-7e01e3577c2e",
+              "name": "severity",
+              "value": "CRITICAL",
+              "type": "string"
+            },
+            {
+              "id": "ca6d60a5-8024-4190-b063-11a76384415e",
+              "name": "message",
+              "value": "NEXUS backend health check failed",
+              "type": "string"
+            },
+            {
+              "id": "5066254f-f630-482f-98b0-0a256429a66c",
+              "name": "checked_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Alert Controller",
+      "id": "5ee21f5c-4f1a-495e-9b82-2547aadbd4a2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const event = $input.first().json;\nconst send = event.status === 'UNHEALTHY';\nreturn [{json: {\n  action: send ? 'send' : 'skip',\n  subject: '[' + event.severity + '] NEXUS ' + event.status,\n  message: event.message + '\\nChecked at ' + event.checked_at\n}}];"
+      }
+    },
+    {
+      "name": "If1",
+      "id": "2b1c1064-0877-418a-acd2-6df4e1a9019a",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "afbee1c4-d48d-4f64-aa59-a10fbec47509",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "send",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Send a message",
+      "id": "0dff9832-067c-463a-9971-7b44505653b6",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "replace-me@example.invalid",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "System Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "System Healthy",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "System Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "System Healthy": {
+      "main": [
+        [
+          {
+            "node": "Alert Controller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "System Alert": {
+      "main": [
+        [
+          {
+            "node": "Alert Controller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Controller": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dubai"
+  }
+}

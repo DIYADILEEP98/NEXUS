@@ -4,8 +4,7 @@
 
 ### Autonomous Enterprise AI Agent Platform
 
-An open-source-oriented platform for building, orchestrating
-and monitoring intelligent business automation workflows.
+Investigate an invoice, ask a question about a policy or monitor the API from an AI client.
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
@@ -14,205 +13,46 @@ and monitoring intelligent business automation workflows.
 ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-red)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 
-[Overview](#overview) •
-[Architecture](#system-architecture) •
-[Installation](#getting-started) •
-[API](#api-documentation) •
-[Roadmap](#development-roadmap)
+[API guide](#what-you-can-run) · [Quick start](#getting-started) · [MCP server](integrations/mcp_server/) · [n8n workflows](integrations/n8n/) · [Case study](docs/NEXUS_CASE_STUDY.md)
 
 </div>
 
----
+## What you can run
 
-## Overview
+NEXUS is a local development project built around FastAPI, PostgreSQL and a Next.js interface. The backend supports agent and task management, Ollama generation, document retrieval and invoice checks. The links below go directly to the implementation and tests.
 
-NEXUS is a modular AI agent platform under active development
-for enterprise automation, intelligent decision support and
-cross-functional business workflows.
+| Capability | Entry point | Evidence |
+| --- | --- | --- |
+| Manage agents and tasks | [Agents](backend/app/api/v1/agents.py), [tasks](backend/app/api/v1/tasks.py) and [task execution](backend/app/api/v1/execution.py) | [API tests](backend/tests/test_agent_api.py) and [isolation tests](backend/tests/test_agent_isolation.py) |
+| Generate text with a local model | [Ollama provider](backend/app/llm/providers/ollama.py) and [LLM routes](backend/app/api/v1/llm.py) | [LLM API tests](backend/tests/test_llm_api.py) |
+| Select a tool for a request | [Tool orchestrator](backend/app/tools/orchestrator.py) and [financial calculator](backend/app/tools/finance/calculator.py) | [Orchestrator tests](backend/tests/test_tool_orchestrator.py) |
+| Ask a question with citations | [Retrieval API](backend/app/api/v1/rag.py) and [knowledge search](backend/app/api/v1/knowledge.py) | [Answer tests](backend/tests/test_rag_answer_engine.py) and [evaluation script](scripts/evaluate_rag.py) |
+| Review a batch of invoices | [Invoice upload](backend/app/api/v1/invoice_batch.py) and [OCR](backend/app/api/v1/ocr.py) | [Batch tests](backend/tests/test_invoice_batch_api.py) and [audit tests](backend/tests/test_invoice_audit.py) |
+| Explore financial data | [Forecasting](backend/app/api/v1/finance_forecast.py) and [finance copilot](backend/app/api/v1/finance_copilot.py) | [Synthetic dataset generator](scripts/generate_finance_dataset.py) |
+| Use the web interface | [Agents](frontend/src/app/agents/page.tsx), [tasks](frontend/src/app/tasks/page.tsx), [knowledge](frontend/src/app/knowledge/page.tsx) and [evaluations](frontend/src/app/evaluations/page.tsx) | [Frontend project](frontend/) |
 
-The project aims to provide reusable infrastructure for
-developing AI agents that interact with business applications,
-databases, external APIs and human approval processes.
+## Try the integrations
 
-### Target Use Cases
+**MCP.** Launch the [Python stdio server](integrations/mcp_server/) to check API health, inspect database readiness or reconcile invoice amounts. Its protocol test runs locally without Gmail, PostgreSQL or a model. The invoice tool uses integer arithmetic and cannot approve payments.
 
-- Autonomous business research
-- B2B sales intelligence
-- Financial reporting and analysis
-- Document intelligence
-- Enterprise knowledge retrieval
-- Intelligent workflow automation
-- Operational anomaly detection
-- Human-in-the-loop decision support
+**n8n.** The [monitoring examples](integrations/n8n/) include a reconstructed five-minute Gmail alert workflow and a separate header-authenticated webhook for on-demand checks. Import them unpublished and supply credentials locally.
 
-## Current Implementation
+[![Original n8n canvas showing the healthy branch skipping email](integrations/n8n/canvas.webp)](integrations/n8n/)
 
-| Feature | Status |
-|---|---|
-| FastAPI backend | Implemented |
-| Environment configuration | Implemented |
-| PostgreSQL persistence infrastructure | Implemented |
-| Docker Compose infrastructure | Implemented |
-| SQLAlchemy ORM | Implemented |
-| Database migrations | Implemented |
-| Agent and task data models | Implemented |
-| Database role separation | Implemented |
-| Automated database setup | Implemented |
-| Health and readiness endpoints | Implemented |
-| Database integration tests | Implemented |
-| Agent management APIs | Planned |
-| LLM integration | Planned |
-| Multi-agent orchestration | Planned |
-| Enterprise dashboard | Planned |
-
----
-
-## System Architecture
-
-### Current Architecture
+## Architecture
 
 ```mermaid
-flowchart TD
-    A[API Client] --> B[FastAPI Backend]
-
-    B --> C[Application Configuration]
-    B --> D[Health and Readiness API]
-
-    D --> E[Database Dependency]
-    E --> F[SQLAlchemy Session Factory]
-
-    G[Agent and Task Models] --> H[SQLAlchemy ORM]
-    H --> F
-
-    F --> I[Connection Pool]
-    I --> J[pg8000 Driver]
-    J --> K[(PostgreSQL)]
-
-    L[Alembic Migrations] --> K
-    M[Database Bootstrap] --> K
-
-    N[Automated Tests] --> B
-    N --> H
+flowchart LR
+    UI["Next.js"] --> API["FastAPI"]
+    MCP["MCP client via stdio server"] -->|Health and readiness| API
+    N["n8n schedule or webhook"] -->|Health| API
+    N -->|Scheduled check fails| G["Gmail"]
+    API --> DB["PostgreSQL"]
+    API --> AI["Ollama"]
+    API --> T["Tools and document retrieval"]
 ```
 
-### Planned AI Architecture
-
-```mermaid
-flowchart TD
-    A[User Request] --> B[API Gateway]
-    B --> C[Agent Orchestrator]
-
-    C --> D[Research Agent]
-    C --> E[Finance Agent]
-    C --> F[Document Agent]
-    C --> G[Custom Agent]
-
-    D --> H[Tool Execution Layer]
-    E --> H
-    F --> H
-    G --> H
-
-    H --> I{Approval Required?}
-
-    I -->|Yes| J[Human Review]
-    I -->|No| K[Execute Action]
-
-    J -->|Approved| K
-    J -->|Rejected| L[Cancel Action]
-
-    K --> M[Result Validation]
-    M --> N[Memory and Audit Storage]
-
-    C --> O[LLM Provider Layer]
-    C --> P[Knowledge Retrieval]
-```
-
----
-
-## Technology Stack
-
-### Implemented
-
-| Category | Technology |
-|---|---|
-| Programming Language | Python |
-| Backend Framework | FastAPI |
-| Application Server | Uvicorn |
-| Data Validation | Pydantic |
-| Database | PostgreSQL |
-| ORM | SQLAlchemy |
-| Database Driver | pg8000 |
-| Schema Migrations | Alembic |
-| Containerisation | Docker Compose |
-| Testing | Pytest |
-| Coverage | pytest-cov |
-| Code Quality | Ruff |
-| Version Control | Git |
-
-### Planned Technologies
-
-| Category | Technology |
-|---|---|
-| Agent Orchestration | LangGraph |
-| LLM Providers | OpenAI, Anthropic, Ollama |
-| Vector Search | pgvector |
-| Background Processing | Celery and Redis |
-| Frontend | Next.js and TypeScript |
-| Observability | OpenTelemetry |
-| Monitoring | Prometheus and Grafana |
-| Enterprise Integration | Microsoft Graph |
-| Workflow Integration | n8n |
-| CI/CD | GitHub Actions |
-
----
-
-## Repository Structure
-
-```text
-NEXUS/
-├── .github/
-├── backend/
-│   ├── alembic/
-│   │   └── versions/
-│   ├── app/
-│   │   ├── agents/
-│   │   ├── api/
-│   │   ├── core/
-│   │   ├── database/
-│   │   ├── evaluation/
-│   │   ├── integrations/
-│   │   ├── llm/
-│   │   ├── memory/
-│   │   ├── models/
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   ├── tools/
-│   │   ├── workflows/
-│   │   └── main.py
-│   ├── tests/
-│   ├── alembic.ini
-│   ├── requirements.txt
-│   └── requirements-dev.txt
-├── deployment/
-│   └── database/
-│       └── bootstrap.sql
-├── docs/
-│   └── DATABASE.md
-├── examples/
-├── frontend/
-├── scripts/
-│   ├── bootstrap_database.py
-│   ├── check_database.py
-│   └── setup_database.py
-├── .env.example
-├── .gitignore
-├── compose.yaml
-└── README.md
-```
-
-Some directories are reserved for upcoming development stages.
-
----
+The [first public commit](https://github.com/DIYADILEEP98/NEXUS/commit/89b1c96eb4cd24de7b58944bdaae9d81f9c4ffdb) dates to **18 December 2026**. The project is under active development. Multi-agent coordination across external systems and production deployment remain future work.
 
 ## Getting Started
 
@@ -226,8 +66,6 @@ Some directories are reserved for upcoming development stages.
 The following instructions use Windows PowerShell.
 
 ### 1. Clone the Repository
-
-Once the repository is published:
 
 ```powershell
 git clone https://github.com/DIYADILEEP98/NEXUS.git
@@ -313,6 +151,20 @@ http://127.0.0.1:8000
 | `/docs` | GET | Swagger UI |
 | `/redoc` | GET | ReDoc documentation |
 
+### Selected business routes
+
+Open [/docs](http://127.0.0.1:8000/docs) on the running server for the request schemas and authentication requirements. Protected routes require a NEXUS account and the corresponding permissions. Generation requires a configured Ollama model. Retrieval also needs indexed documents.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/agents` | List agents |
+| POST | `/api/v1/tasks/{task_id}/execute` | Run an assigned task |
+| GET | `/api/v1/llm/models` | List local models |
+| POST | `/api/v1/llm/generate` | Generate text |
+| POST | `/api/v1/tools/execute` | Select and run an allowed tool |
+| POST | `/api/v1/rag/ask` | Ask a knowledge question |
+| POST | `/api/v1/invoices/batch-upload` | Submit an invoice batch |
+
 ### Example Readiness Response
 
 ```json
@@ -386,103 +238,6 @@ python -m alembic check
 
 ---
 
-## Development Roadmap
-
-### Phase 1 - Backend Foundation
-
-- [x] Modular repository architecture
-- [x] FastAPI application
-- [x] Environment configuration
-- [x] Application health endpoints
-- [x] Automated API testing
-
-### Phase 2 - Database Infrastructure
-
-- [x] PostgreSQL integration
-- [x] Docker Compose
-- [x] SQLAlchemy ORM
-- [x] Alembic migrations
-- [x] Agent and task models
-- [x] Database permissions
-- [x] Automated database setup
-- [x] Database integration testing
-
-### Phase 3 - Agent and Task Management
-
-- [ ] Request and response schemas
-- [ ] Repository layer
-- [ ] Business service layer
-- [ ] Agent management APIs
-- [ ] Task management APIs
-- [ ] Pagination and filtering
-- [ ] API integration testing
-
-### Phase 4 - Generative AI Integration
-
-- [ ] Provider abstraction
-- [ ] Structured LLM responses
-- [ ] Prompt management
-- [ ] Token usage tracking
-- [ ] Cost monitoring
-- [ ] Local model support
-
-### Phase 5 - Agent Execution Engine
-
-- [ ] Autonomous task execution
-- [ ] Tool registration
-- [ ] Function calling
-- [ ] Execution limits
-- [ ] Retry mechanisms
-- [ ] Human approval workflows
-- [ ] Execution history
-
-### Phase 6 - Multi-Agent Orchestration
-
-- [ ] Stateful workflows
-- [ ] Agent coordination
-- [ ] Task decomposition
-- [ ] Conditional routing
-- [ ] Parallel execution
-- [ ] Workflow checkpointing
-
-### Phase 7 - Knowledge and Memory
-
-- [ ] Document ingestion
-- [ ] Embedding generation
-- [ ] Vector database integration
-- [ ] Retrieval-augmented generation
-- [ ] Hybrid search
-- [ ] Source attribution
-
-### Phase 8 - Enterprise Automation
-
-- [ ] Sales intelligence
-- [ ] Financial intelligence
-- [ ] Document processing
-- [ ] Microsoft 365 integration
-- [ ] ERP connectors
-- [ ] Workflow automation
-
-### Phase 9 - Security and Observability
-
-- [ ] Authentication and authorization
-- [ ] Role-based access control
-- [ ] Audit logging
-- [ ] Agent evaluation
-- [ ] Distributed tracing
-- [ ] Performance monitoring
-
-### Phase 10 - Platform and Deployment
-
-- [ ] Web dashboard
-- [ ] Agent configuration interface
-- [ ] Workflow visualization
-- [ ] Real-time execution monitoring
-- [ ] Continuous integration
-- [ ] Containerised deployment
-
----
-
 ## Engineering Principles
 
 - Modular architecture
@@ -509,16 +264,6 @@ Planned contribution areas include:
 - Automated testing
 
 Contribution guidelines will be published as the project matures.
-
-## Project Status
-
-NEXUS is currently under active development.
-
-The backend and database foundations are implemented.
-AI execution, authentication, enterprise integrations and
-the frontend remain under development.
-
-The application is intended for local development at this stage.
 
 ## License
 

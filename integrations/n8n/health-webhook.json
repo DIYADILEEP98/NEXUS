@@ -1,0 +1,90 @@
+{
+  "name": "NEXUS on-demand health check",
+  "nodes": [
+    {
+      "name": "Check now",
+      "id": "6369c8ed-5942-4e65-b080-38cc706e49b6",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nexus-check",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "6ee6ca3e-61b0-4c3a-a4bd-cd7106994805"
+    },
+    {
+      "name": "HTTP Request",
+      "id": "704a459e-a697-43b1-b3f7-d378e33f0cfd",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:8000/health",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Return status",
+      "id": "fa6fb182-f641-474e-bc94-de37b4e4d687",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const result = $input.first().json;\nreturn [{json: {service:'NEXUS', healthy: result.status === 'healthy' && !result.error}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Check now": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Return status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dubai"
+  }
+}
